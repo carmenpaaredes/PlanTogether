@@ -1,0 +1,24 @@
+
+@import "tailwindcss";
+
+/* PlanTogether - Brand Colors */
+:root {
+  --color-primary: #18584A;
+  --color-secondary: #4CAF7A;
+  --color-background: #F6FBF8;
+  --color-surface: #FFFFFF;
+  --color-accent: #A78BFA;
+  --color-text: #173C35;
+}
+
+/* Global styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: Arial, Helvetica, sans-serif;
+}
