@@ -11,9 +11,10 @@ This project is developed as part of the course **PV247 - TypeScript Full-Stack 
 The platform addresses the issue of fragmented event planning across scattered chat messages by providing a centralized space to see what is happening, who is joining, and when/where to meet.
 
 ### Target Users & Roles
-* **Visitor:** Can browse public events and view their details.
-* **Registered User:** Can create plans, join or leave eligible plans, and manage their own plans.
-* **Plan Owner:** Can edit or cancel their own plan.
+
+- **Visitor:** Can browse public events and view their details.
+- **Registered User:** Can create plans, join or leave eligible plans, and manage their own plans.
+- **Plan Owner:** Can edit or cancel their own plan.
 
 ---
 
@@ -34,7 +35,7 @@ The platform addresses the issue of fragmented event planning across scattered c
 
 - **Framework:** [Next.js](https://nextjs.org/) with TypeScript and React (App Router).
 - **Styling:** Tailwind CSS.
-- **Database & ORM:** Relational database managed with Prisma ORM.
+- **Database & ORM:** SQLite database managed with Drizzle ORM.
 - **Source Control:** Git & GitHub.
 
 ---
@@ -43,10 +44,10 @@ The platform addresses the issue of fragmented event planning across scattered c
 
 The main database schema consists of the following entities:
 
-* **User:** `id`, `name`, `email`, authentication fields.
-* **Event:** `id`, `title`, `description`, `startsAt`, `location`, optional `category`.
-* **Plan:** `id`, `title`, `description`, `startsAt`, `location`, `visibility`, `ownerId`, optional `eventId`.
-* **PlanParticipant:** `userId`, `planId`, `joinedAt` (unique constraint on `userId` + `planId`).
+- **User:** `id`, `name`, `email`, authentication fields.
+- **Event:** `id`, `title`, `description`, `startsAt`, `location`, optional `category`.
+- **Plan:** `id`, `title`, `description`, `startsAt`, `location`, `visibility`, `ownerId`, optional `eventId`.
+- **PlanParticipant:** `userId`, `planId`, `joinedAt` (unique constraint on `userId` + `planId`).
 
 ---
 
