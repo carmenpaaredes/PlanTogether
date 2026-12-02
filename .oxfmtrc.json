@@ -1,0 +1,13 @@
+{
+	"$schema": "https://oxc.rs/configuration_schema.json",
+	"tabWidth": 2,
+	"useTabs": true,
+	"singleQuote": true,
+	"trailingComma": "none",
+	"arrowParens": "avoid",
+	"printWidth": 80,
+	"semi": true,
+	"quoteProps": "consistent",
+	"bracketSpacing": true,
+	"endOfLine": "lf"
+}

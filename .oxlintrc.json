@@ -1,0 +1,25 @@
+{
+	"$schema": "https://oxc.rs/configuration_schema.json",
+	"plugins": [
+		"oxc",
+		"unicorn",
+		"nextjs",
+		"typescript",
+		"react",
+		"jsx-a11y",
+		"promise"
+	],
+	"env": {
+		"browser": true,
+		"es2021": true
+	},
+	"ignorePatterns": [
+		"node_modules/**",
+		".next/**",
+		"dist/**",
+		"build/**",
+		"coverage/**",
+		"*.md",
+		"*.html"
+	]
+}
