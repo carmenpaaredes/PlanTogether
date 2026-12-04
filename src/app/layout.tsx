@@ -46,7 +46,7 @@ const poppins = localFont({
 
 export const metadata: Metadata = {
 	title: 'PlanTogether',
-	description: 'Public events and collaborative private plans'
+	description: 'Collaborate on private and public plans'
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

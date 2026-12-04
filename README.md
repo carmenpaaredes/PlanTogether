@@ -1,6 +1,6 @@
 # PlanTogether 📅
 
-**PlanTogether** is a web application that combines public event discovery with collaborative private plan organization. It allows users to discover activities in one place, create plans with friends, invite participants, and coordinate essential details.
+**PlanTogether** is a web application that combines public plan discovery with collaborative private plan organization. It allows users to discover activities in one place, create plans with friends, invite participants, and coordinate essential details.
 
 This project is developed as part of the course **PV247 - TypeScript Full-Stack Web Development**.
 
@@ -12,7 +12,7 @@ The platform addresses the issue of fragmented event planning across scattered c
 
 ### Target Users & Roles
 
-- **Visitor:** Can browse public events and view their details.
+- **Visitor:** Can browse public plans and view their details.
 - **Registered User:** Can create plans, join or leave eligible plans, and manage their own plans.
 - **Plan Owner:** Can edit or cancel their own plan.
 
@@ -21,7 +21,7 @@ The platform addresses the issue of fragmented event planning across scattered c
 ## ✨ MVP Features (In Scope)
 
 - 🔐 **Authentication:** Account registration, login, and logout using an established authentication solution.
-- 📍 **Public Event Catalogue:** Event list and detail page (stored in our database with seeded sample events initially).
+- 📍 **Public Plan Catalogue:** Plan list and detail page (stored in our database with seeded sample plans initially).
 - 📝 **Plan Management:** Create plans with title, description, date/time, location, and visibility (public or private). Owners can edit or delete their plans.
 - 👥 **Participation:** Join or leave public plans with real-time updates to the participant list.
 - 🔗 **Private Plans:** Access via unique shareable link.
@@ -44,17 +44,15 @@ The platform addresses the issue of fragmented event planning across scattered c
 
 The main database schema consists of the following entities:
 
-- **User:** `id`, `name`, `email`, authentication fields.
-- **Event:** `id`, `title`, `description`, `startsAt`, `location`, optional `category`.
-- **Plan:** `id`, `title`, `description`, `startsAt`, `location`, `visibility`, `ownerId`, optional `eventId`.
-- **PlanParticipant:** `userId`, `planId`, `joinedAt` (unique constraint on `userId` + `planId`).
+- **User:** `id`, `name`, `email`.
+- **Plan:** `id`, `title`, `description`, `startsAt`, `endsAt`, `location`, `visibility`, `ownerId`, `shareToken`.
+- **PlanParticipant:** `userId`, `planId` (with unique constraint).
 
 ---
 
 ## 🗺️ Application Routes
 
 - `/` – Landing page and main navigation.
-- `/events` & `/events/[id]` – Browse and view public event details.
 - `/plans` & `/plans/[id]` – Browse and view plan details.
 - `/plans/new` – Form to create a new plan.
 - `/my-plans` – Personal dashboard for owned and joined plans.
