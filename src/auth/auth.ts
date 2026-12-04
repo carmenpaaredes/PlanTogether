@@ -8,5 +8,8 @@ export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: 'sqlite',
 		schema: { user, session, account, verification }
-	})
+	}),
+	emailAndPassword: {
+		enabled: true
+	}
 });
