@@ -102,6 +102,15 @@ export const plan = sqliteTable('plan', {
 	shareToken: text('share_token').unique()
 });
 
+export const activity = sqliteTable('activity', {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    startsAt: integer('starts_at', { mode: 'timestamp_ms' }).notNull(),
+    planId: text('plan_id')
+        .notNull()
+        .references(() => plan.id, { onDelete: 'cascade' })
+});
+
 export const participant = sqliteTable(
 	'participant',
 	{
@@ -142,6 +151,13 @@ export const planRelations = relations(plan, ({ one, many }) => ({
 		references: [user.id]
 	}),
 	participants: many(participant)
+}));
+
+export const activityRelations = relations(activity, ({ one }) => ({
+    plan: one(plan, {
+        fields: [activity.planId],
+        references: [plan.id]
+    })
 }));
 
 export const participantRelations = relations(participant, ({ one }) => ({

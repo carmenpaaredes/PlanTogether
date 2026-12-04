@@ -45,6 +45,11 @@ const plans = [
 		visibility: 'public',
 		ownerEmail: 'carmen@muni.cz',
 		participantEmails: ['carmen@muni.cz', 'elias@muni.cz'],
+		activities: [
+			{ title: 'Order coffee', minutesAfterStart: 0 },
+			{ title: 'Catch up', minutesAfterStart: 30 },
+			{ title: 'Take a group photo', minutesAfterStart: 75 }
+		],
 		daysFromNow: 2
 	},
 	{
@@ -55,6 +60,13 @@ const plans = [
 		visibility: 'public',
 		ownerEmail: 'elias@muni.cz',
 		participantEmails: ['elias@muni.cz', 'marina@muni.cz'],
+		activities: [
+			{ title: 'Meet at the park entrance', minutesAfterStart: 0 },
+			{ title: 'Walk through the rose garden', minutesAfterStart: 30 },
+			{ title: 'Take a picnic break', minutesAfterStart: 75 },
+			{ title: 'Explore the duck pond', minutesAfterStart: 120 },
+			{ title: 'Finish by the main gate', minutesAfterStart: 165 }
+		],
 		daysFromNow: 4
 	},
 	{
@@ -65,6 +77,12 @@ const plans = [
 		visibility: 'private',
 		ownerEmail: 'marina@muni.cz',
 		participantEmails: ['marina@muni.cz', 'carmen@muni.cz', 'elias@muni.cz'],
+		activities: [
+			{ title: 'Set the table', minutesAfterStart: 0 },
+			{ title: 'Have dinner', minutesAfterStart: 30 },
+			{ title: 'Play a board game', minutesAfterStart: 90 },
+			{ title: 'Serve dessert', minutesAfterStart: 180 }
+		],
 		daysFromNow: 3
 	},
 	{
@@ -75,6 +93,14 @@ const plans = [
 		visibility: 'private',
 		ownerEmail: 'carmen@muni.cz',
 		participantEmails: ['carmen@muni.cz', 'marina@muni.cz'],
+		activities: [
+			{ title: 'Set study goals', minutesAfterStart: 0 },
+			{ title: 'Review requirements', minutesAfterStart: 30 },
+			{ title: 'Take a break', minutesAfterStart: 90 },
+			{ title: 'Work on the prototype', minutesAfterStart: 120 },
+			{ title: 'Review progress', minutesAfterStart: 210 },
+			{ title: 'Plan next steps', minutesAfterStart: 270 }
+		],
 		daysFromNow: 5
 	},
 	{
@@ -85,6 +111,15 @@ const plans = [
 		visibility: 'private',
 		ownerEmail: 'elias@muni.cz',
 		participantEmails: ['elias@muni.cz', 'carmen@muni.cz', 'marina@muni.cz'],
+		activities: [
+			{ title: 'Choose destinations', minutesAfterStart: 0 },
+			{ title: 'Compare travel options', minutesAfterStart: 30 },
+			{ title: 'Take a break', minutesAfterStart: 75 },
+			{ title: 'Review accommodation', minutesAfterStart: 105 },
+			{ title: 'Plan the daily itinerary', minutesAfterStart: 165 },
+			{ title: 'Estimate the shared budget', minutesAfterStart: 225 },
+			{ title: 'Confirm next steps', minutesAfterStart: 285 }
+		],
 		daysFromNow: 7
 	}
 ];
@@ -140,9 +175,17 @@ try {
 
 	const now = Date.now();
 	const day = 24 * 60 * 60 * 1000;
+	const hour = 60 * 60 * 1000;
+	const minute = 60 * 1000;
 
 	for (const plan of plans) {
 		const startsAt = now + plan.daysFromNow * day;
+		const duration = Math.max(
+			2 * hour,
+			...plan.activities.map(
+				activity => (activity.minutesAfterStart + 60) * minute
+			)
+		);
 
 		await client.execute({
 			sql: `INSERT OR IGNORE INTO plan
@@ -153,11 +196,28 @@ try {
 				plan.title,
 				plan.description,
 				startsAt,
-				startsAt + 2 * 60 * 60 * 1000,
+				startsAt + duration,
 				plan.location,
 				plan.visibility,
 				userIds.get(plan.ownerEmail)
 			]
+		});
+
+		const savedPlan = await client.execute({
+			sql: 'SELECT starts_at FROM plan WHERE id = ?',
+			args: [plan.id]
+		});
+
+		if (savedPlan.rows.length !== 1) {
+			throw new Error(`Could not find seeded plan: ${plan.id}`);
+		}
+
+		const planStartsAt = Number(savedPlan.rows[0].starts_at);
+		const requiredEndsAt = planStartsAt + duration;
+
+		await client.execute({
+			sql: 'UPDATE plan SET ends_at = ? WHERE id = ? AND ends_at < ?',
+			args: [requiredEndsAt, plan.id, requiredEndsAt]
 		});
 
 		for (const email of plan.participantEmails) {
@@ -167,10 +227,23 @@ try {
 				args: [userIds.get(email), plan.id]
 			});
 		}
+
+		for (const [index, activity] of plan.activities.entries()) {
+			await client.execute({
+				sql: `INSERT OR IGNORE INTO activity (id, plan_id, title, starts_at)
+                    VALUES (?, ?, ?, ?)`,
+				args: [
+					`seed-activity-${plan.id}-${index + 1}`,
+					plan.id,
+					activity.title,
+					planStartsAt + activity.minutesAfterStart * minute
+				]
+			});
+		}
 	}
 
 	console.log(
-		'Seeded 3 users, 5 plans, plan participants, and test passwords.'
+		'Seeded 3 users, 5 plans, plan participants, activities, and test passwords.'
 	);
 } finally {
 	client.close();
