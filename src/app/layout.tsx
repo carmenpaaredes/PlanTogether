@@ -5,22 +5,22 @@ import './globals.css';
 const inter = localFont({
 	src: [
 		{
-			path: './font/local/Inter/Inter_18pt-Regular.ttf',
+			path: '../assets/fonts/Inter/Inter_18pt-Regular.ttf',
 			weight: '400',
 			style: 'normal'
 		},
 		{
-			path: './font/local/Inter/Inter_18pt-Italic.ttf',
+			path: '../assets/fonts/Inter/Inter_18pt-Italic.ttf',
 			weight: '400',
 			style: 'italic'
 		},
 		{
-			path: './font/local/Inter/Inter_18pt-SemiBold.ttf',
+			path: '../assets/fonts/Inter/Inter_18pt-SemiBold.ttf',
 			weight: '600',
 			style: 'normal'
 		},
 		{
-			path: './font/local/Inter/Inter_18pt-SemiBoldItalic.ttf',
+			path: '../assets/fonts/Inter/Inter_18pt-SemiBoldItalic.ttf',
 			weight: '600',
 			style: 'italic'
 		}
@@ -31,12 +31,12 @@ const inter = localFont({
 const poppins = localFont({
 	src: [
 		{
-			path: './font/local/Poppins/Poppins-ExtraBold.ttf',
+			path: '../assets/fonts/Poppins/Poppins-ExtraBold.ttf',
 			weight: '800',
 			style: 'normal'
 		},
 		{
-			path: './font/local/Poppins/Poppins-ExtraBoldItalic.ttf',
+			path: '../assets/fonts/Poppins/Poppins-ExtraBoldItalic.ttf',
 			weight: '800',
 			style: 'italic'
 		}
