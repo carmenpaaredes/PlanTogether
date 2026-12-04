@@ -75,7 +75,7 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/plans"
+              href="/discover"
               className="rounded-full border border-[#18584A] px-7 py-3.5 font-semibold text-[#18584A] transition hover:bg-[#DFF5E6]"
             >
               Discover public plans

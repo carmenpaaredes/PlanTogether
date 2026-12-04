@@ -46,6 +46,7 @@ The main database schema consists of the following entities:
 
 - **User:** `id`, `name`, `email`.
 - **Plan:** `id`, `title`, `description`, `startsAt`, `endsAt`, `location`, `visibility`, `ownerId`, `shareToken`.
+- **Activity:** `id`, `title`, `startsAt`, `planId`
 - **Participant:** `userId`, `planId` (with unique constraint).
 
 ---
@@ -53,10 +54,12 @@ The main database schema consists of the following entities:
 ## 🗺️ Application Routes
 
 - `/` – Landing page and main navigation.
-- `/plans` & `/plans/[id]` – Browse and view plan details.
-- `/plans/new` – Form to create a new plan.
-- `/my-plans` – Personal dashboard for owned and joined plans.
-- `/login` & `/register` – Authentication routes.
+- `/(auth)/login` & `/(auth)/register` – Authentication routes.
+- `/(plans)/create` – Create a new plan.
+- `/(plans)/discover` – Discober public plans.
+- `/(plans)/manage` – Manage owned and joined plans.
+- `/(plans)/[id]` – View plan details.
+- `/(plans)/[id]/add` – Add activities to plan.
 
 ---
 
@@ -65,5 +68,3 @@ The main database schema consists of the following entities:
 - [x] **November 6:** Agree on scope and submit specification for review.
 - [ ] **November 17-18 (Progress Review):** GitHub repository initialized, Next.js app running, initial data model configured, and basic navigation with at least one working user flow.
 - [ ] **December 8-9 (Final Presentation):** Working MVP, core flows tested, README updated with setup instructions, screenshots, and known limitations.
-
----
