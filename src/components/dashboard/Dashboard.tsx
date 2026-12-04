@@ -2,6 +2,7 @@
 
 import {useState} from "react";
 import type {Plan} from "@/lib/mock-plans";
+import PlanCard from "./PlanCard";
 
 interface DashboardProps {
     plans: Plan[];
@@ -44,28 +45,38 @@ export default function Dashboard({plans, currentUserId}: DashboardProps) {
             <div className="flex gap-4 border-b border-gray-200">
                 <button
                     onClick={() => setActiveTab("my")}
-                    className={activeTab === "my" ? "border-b-2 border-[#18584A] font-semibold" : "text-gray-500"}
+                    className={"flex-1 pb-2 text-center " + (activeTab === "my" ? "border-b-2 border-[#18584A] font-semibold" : "text-gray-500")}
                 >
-                    My Plans
-                    </button>
-                    <button
+                    My Plans ({myPlans.length})
+                </button>
+                <button
                     onClick={() => setActiveTab("joined")}
-                    className={activeTab === "joined" ? "border-b-2 border-[#18584A] font-semibold" : "text-gray-500"}
+                    className={"flex-1 pb-2 text-center " + (activeTab === "joined" ? "border-b-2 border-[#18584A] font-semibold" : "text-gray-500")}
                 >
-                    Joined Plans
+                    Joined Plans ({joinedPlans.length})
                 </button>
                 <button
                     onClick={() => setActiveTab("join")}
-                    className={activeTab === "join" ? "border-b-2 border-[#18584A] font-semibold" : "text-gray-500"}
+                    className={"flex-1 pb-2 text-center " + (activeTab === "join" ? "border-b-2 border-[#18584A] font-semibold" : "text-gray-500")}
                 >
-                    Plans to Join
+                    Plans to Join ({plansToJoin.length})
                 </button>
             </div>
 
             {visiblePlans.map((plan) => (
-                <p key={plan.id} className="mt-2">
-                    {plan.title}
-                </p> 
+                <div key={plan.id} className="mt-2 flex items-center justify-between">
+                    <div className="flex-1">
+                        <PlanCard plan={plan} />
+                    </div>
+                    {activeTab === "join" && (
+                        <button
+                            onClick={() => joinPlan(plan.id)}
+                            className="rounded-xl bg-[#18584A] px-4 py-1 text-sm text-white hover:bg-[#4CAF7A]"
+                            >
+                                Join
+                            </button>
+                    )}
+                </div>
             ))}
         </div>
     );
