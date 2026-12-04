@@ -1,19 +1,61 @@
-import React from 'react';
-import "./globals.css";
+import type { Metadata } from 'next';
+import localFont from 'next/font/local';
+import './globals.css';
 
-export const metadata = {
-  title: 'PlanTogether',
-  description: 'Public events and collaborative private plans',
+const inter = localFont({
+	src: [
+		{
+			path: '../assets/fonts/Inter/Inter_18pt-Regular.ttf',
+			weight: '400',
+			style: 'normal'
+		},
+		{
+			path: '../assets/fonts/Inter/Inter_18pt-Italic.ttf',
+			weight: '400',
+			style: 'italic'
+		},
+		{
+			path: '../assets/fonts/Inter/Inter_18pt-SemiBold.ttf',
+			weight: '600',
+			style: 'normal'
+		},
+		{
+			path: '../assets/fonts/Inter/Inter_18pt-SemiBoldItalic.ttf',
+			weight: '600',
+			style: 'italic'
+		}
+	],
+	variable: '--font-inter'
+});
+
+const poppins = localFont({
+	src: [
+		{
+			path: '../assets/fonts/Poppins/Poppins-ExtraBold.ttf',
+			weight: '800',
+			style: 'normal'
+		},
+		{
+			path: '../assets/fonts/Poppins/Poppins-ExtraBoldItalic.ttf',
+			weight: '800',
+			style: 'italic'
+		}
+	],
+	variable: '--font-poppins'
+});
+
+export const metadata: Metadata = {
+	title: 'PlanTogether',
+	description: 'Collaborate on private and public plans'
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="es">
-      <body>{children}</body>
-    </html>
-  );
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+	return (
+		<html
+			lang="en"
+			className={`${inter.variable} ${poppins.variable} h-full antialiased`}
+		>
+			<body className="min-h-full flex flex-col">{children}</body>
+		</html>
+	);
 }
