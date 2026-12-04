@@ -46,7 +46,7 @@ The main database schema consists of the following entities:
 
 - **User:** `id`, `name`, `email`.
 - **Plan:** `id`, `title`, `description`, `startsAt`, `endsAt`, `location`, `visibility`, `ownerId`, `shareToken`.
-- **PlanParticipant:** `userId`, `planId` (with unique constraint).
+- **Participant:** `userId`, `planId` (with unique constraint).
 
 ---
 
