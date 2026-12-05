@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type {Plan} from "@/lib/mock-plans";
 
 interface PlanCardProps {
@@ -6,11 +7,11 @@ interface PlanCardProps {
 
 export default function PlanCard({ plan }: PlanCardProps) {
   return (
-    <div className="rounded-2xl border border-[#DFF5E6] bg-white p-4">
+    <Link href={`/${plan.id}`} className="block rounded-2xl border border-[#DFF5E6] bg-white p-4 hover:shadow-md">
       <h3 className="font-semibold text-[#173C35]">{plan.title}</h3>
       <p className="text-sm text-gray-500">📅 {plan.startsAt.toLocaleDateString()}</p>
       <p className="text-sm text-gray-500">📍 {plan.location}</p>
       <p className="text-sm text-gray-500">👥 {plan.participantIds.length}</p>
-    </div>
+    </Link>
   );
 }
