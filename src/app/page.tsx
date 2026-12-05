@@ -21,30 +21,6 @@ const features = [
 export default function HomePage() {
 	return (
 		<main className="min-h-screen bg-[#F6FBF8] text-[#173C35]">
-			{/* NAVBAR */}
-			<header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-				<Link href="/" className="text-2xl font-bold text-[#18584A]">
-					📅 PlanTogether
-				</Link>
-
-				<nav className="flex items-center gap-6 text-sm font-medium">
-					<Link href="/" className="hover:text-[#4CAF7A]">
-						Home
-					</Link>
-					<a href="#about" className="hover:text-[#4CAF7A]">
-						About
-					</a>
-					<Link href="/login" className="hover:text-[#4CAF7A]">
-						Login
-					</Link>
-					<Link
-						href="/register"
-						className="rounded-full bg-[#18584A] px-5 py-2.5 text-white hover:bg-[#4CAF7A]"
-					>
-						Sign up
-					</Link>
-				</nav>
-			</header>
 
 			{/* HERO */}
 			<section className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">

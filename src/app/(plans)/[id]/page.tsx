@@ -16,7 +16,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en', {
 
 export default async function PlanDetailPage({
 	params
-}: PageProps<'/plans/[id]'>) {
+}: PageProps<'/[id]'>) {
 	const { id } = await params;
 	const plan = await db.query.plan.findFirst({
 		where: eq(plans.id, id),

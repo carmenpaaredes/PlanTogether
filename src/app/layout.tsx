@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
+import Navbar from '@/components/layout/Navbar';
 
 const inter = localFont({
 	src: [
@@ -55,7 +56,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 			lang="en"
 			className={`${inter.variable} ${poppins.variable} h-full antialiased`}
 		>
-			<body className="min-h-full flex flex-col">{children}</body>
+			<body className="min-h-full flex flex-col">
+    <Navbar />
+    {children}
+</body>
 		</html>
 	);
 }
