@@ -1,5 +1,5 @@
 import React from 'react';
-import Logo from '@/components/ui/Logo';
+import Link from 'next/link';
 
 interface AuthLayoutProps {
 	children: React.ReactNode;
@@ -21,7 +21,13 @@ export default function AuthLayout({
 			<div className="mx-auto grid min-h-[85vh] max-w-6xl overflow-hidden rounded-3xl bg-white shadow-xl md:grid-cols-2">
 				{/* LEFT SIDE */}
 				<section className="flex flex-col justify-center px-8 py-12 md:px-16">
-					<Logo className="mb-12" />
+					<Link
+    href="/"
+    className="mb-10 inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#18584A] hover:text-[#4CAF7A]"
+>
+    <span>←</span>
+    Back to Home
+</Link>
 
 					<h1 className="mb-3 text-4xl font-bold text-[#173C35]">{title}</h1>
 

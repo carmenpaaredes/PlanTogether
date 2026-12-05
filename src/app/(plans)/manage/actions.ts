@@ -1,18 +1,50 @@
+
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { eq } from "drizzle-orm";
 
+import { auth } from "@/auth/auth";
 import { db } from "@/db";
-import { participant } from "@/db/schema";
-import { CURRENT_USER_ID } from "@/lib/mock-plans";
+import { participant, plan } from "@/db/schema";
 
-export async function joinPlan(formData: FormData) {
-	const planId = formData.get("planId") as string;
+export async function joinPlan(planId: string) {
+    // Comprobar la sesión del usuario
+    const session = await auth.api.getSession({
+        headers: await headers(),
+    });
 
-	await db
-		.insert(participant)
-		.values({ userId: CURRENT_USER_ID, planId })
-		.onConflictDoNothing();
+    if (!session) {
+        throw new Error("You must be logged in to join a plan.");
+    }
 
-	revalidatePath("/manage");
+    // Comprobar que el plan existe
+    const existingPlan = await db.query.plan.findFirst({
+        where: eq(plan.id, planId),
+        columns: {
+            id: true,
+            ownerId: true,
+        },
+    });
+
+    if (!existingPlan) {
+        throw new Error("Plan not found.");
+    }
+
+    // No permitir que el propietario se una a su propio plan
+    if (existingPlan.ownerId === session.user.id) {
+        return;
+    }
+
+    // Guardar la participación del usuario real
+    await db
+        .insert(participant)
+        .values({
+            userId: session.user.id,
+            planId,
+        })
+        .onConflictDoNothing();
+
+    revalidatePath("/manage");
 }

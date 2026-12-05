@@ -1,36 +1,53 @@
+
+export const instant = false;
+
 import Link from "next/link";
-import Logo from "@/components/ui/Logo";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import Dashboard from "@/components/dashboard/Dashboard";
+import { auth } from "@/auth/auth";
 import { db } from "@/db";
-import {CURRENT_USER_ID} from "@/lib/mock-plans";
 
-export default async function MyPlansPage(){
-	const dbPlans = await db.query.plan.findMany({
-		with: { participants: true },
-	});
+export default async function MyPlansPage() {
+    const session = await auth.api.getSession({
+        headers: await headers(),
+    });
 
-	const plans = dbPlans.map((p) => ({
-		...p,
-		participantIds: p.participants.map((x) => x.userId),
-	}));
+    // Si no hay sesión, enviamos al usuario al login
+    if (!session) {
+        redirect("/login");
+    }
 
+    const currentUserId = session.user.id;
 
-	return (
-	<main className="min-h-screen bg-background p-8 pb-28">
-		<Logo />
-		<h1 className="mt-8 text-3xl font-bold text-[#173C35]">My Dashboard</h1>
-		<Dashboard plans={plans} currentUserId={CURRENT_USER_ID} />
+    const dbPlans = await db.query.plan.findMany({
+        with: { participants: true },
+    });
 
-	
-	{/* boton para crear plan */}
-		<div className="fixed bottom-6 left-0 right-0 flex justify-center">
-			<Link
-				href="/create"
-				className="rounded-xl bg-primary px-6 py-3 font-semibold text-white shadow-lg hover:bg-secondary"
-			>
-				+ Create Plan
-			</Link>
-		</div>
-	</main>
-  );
+    const plans = dbPlans.map((p) => ({
+        ...p,
+        participantIds: p.participants.map((x) => x.userId),
+    }));
+
+    return (
+        <main className="min-h-screen bg-background p-8 pb-28">
+            <h1 className="mt-8 text-3xl font-bold text-[#173C35]">
+                My Dashboard
+            </h1>
+
+            <Dashboard
+                plans={plans}
+                currentUserId={currentUserId}
+            />
+
+            <div className="fixed bottom-6 left-0 right-0 flex justify-center">
+                <Link
+                    href="/create"
+                    className="rounded-xl bg-primary px-6 py-3 font-semibold text-white shadow-lg hover:bg-secondary"
+                >
+                    + Create Plan
+                </Link>
+            </div>
+        </main>
+    );
 }
