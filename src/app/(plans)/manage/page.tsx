@@ -1,9 +1,20 @@
 import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import Dashboard from "@/components/dashboard/Dashboard";
-import {plans, CURRENT_USER_ID} from "@/lib/mock-plans";
+import { db } from "@/db";
+import {CURRENT_USER_ID} from "@/lib/mock-plans";
 
-export default function MyPlansPage(){
+export default async function MyPlansPage(){
+	const dbPlans = await db.query.plan.findMany({
+		with: { participants: true },
+	});
+
+	const plans = dbPlans.map((p) => ({
+		...p,
+		participantIds: p.participants.map((x) => x.userId),
+	}));
+
+
 	return (
 	<main className="min-h-screen bg-background p-8 pb-28">
 		<Logo />

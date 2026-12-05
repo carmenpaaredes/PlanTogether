@@ -56,8 +56,7 @@ The main database schema consists of the following entities:
 - `/` – Landing page and main navigation.
 - `/(auth)/login` & `/(auth)/register` – Authentication routes.
 - `/(plans)/create` – Create a new plan.
-- `/(plans)/discover` – Discober public plans.
-- `/(plans)/manage` – Manage owned and joined plans.
+- `/(plans)/manage` – Manage owned and joined plans, and join new plans.
 - `/(plans)/[id]` – View plan details.
 - `/(plans)/[id]/add` – Add activities to plan.
 
