@@ -21,7 +21,6 @@ const features = [
 export default function HomePage() {
 	return (
 		<main className="min-h-screen bg-[#F6FBF8] text-[#173C35]">
-
 			{/* HERO */}
 			<section className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
 				<div>

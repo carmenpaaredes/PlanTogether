@@ -24,7 +24,7 @@ The platform addresses the issue of fragmented event planning across scattered c
 - 📍 **Public Plan Catalogue:** Plan list and detail page (stored in our database with seeded sample plans initially).
 - 📝 **Plan Management:** Create plans with title, description, date/time, location, and visibility (public or private). Owners can edit or delete their plans.
 - 👥 **Participation:** Join or leave public plans with real-time updates to the participant list.
-- 🔗 **Private Plans:** Access via unique shareable link.
+- 🔗 **Private Plans:** Access via unique shareable code.
 - 📱 **Design & Validation:** Responsive layout, empty states, input validation, and authorization handling.
 
 > **Out of Scope for MVP:** External event APIs, ticket sales and payments, real-time chat, notifications, maps/geolocation, calendar synchronization, and recommendation algorithms.
