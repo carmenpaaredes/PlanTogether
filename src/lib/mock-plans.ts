@@ -6,5 +6,6 @@ export type Plan = {
 	location: string;
 	visibility: string;
 	ownerId: string;
+	shareToken: string | null;
 	participantIds: string[];
 };
