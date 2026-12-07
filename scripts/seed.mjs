@@ -51,7 +51,7 @@ const plans = [
 			{ title: 'Catch up', minutesAfterStart: 30 },
 			{ title: 'Take a group photo', minutesAfterStart: 75 }
 		],
-		daysFromNow: 2
+		startsAt: new Date('2026-12-09T09:00:00Z')
 	},
 	{
 		id: 'seed-plan-2',
@@ -69,7 +69,7 @@ const plans = [
 			{ title: 'Explore the duck pond', minutesAfterStart: 120 },
 			{ title: 'Finish by the main gate', minutesAfterStart: 165 }
 		],
-		daysFromNow: 4
+		startsAt: new Date('2026-12-13T09:00:00Z')
 	},
 	{
 		id: 'seed-plan-3',
@@ -86,7 +86,7 @@ const plans = [
 			{ title: 'Play a board game', minutesAfterStart: 90 },
 			{ title: 'Serve dessert', minutesAfterStart: 180 }
 		],
-		daysFromNow: 3
+		startsAt: new Date('2026-12-10T17:00:00Z')
 	},
 	{
 		id: 'seed-plan-4',
@@ -105,7 +105,7 @@ const plans = [
 			{ title: 'Review progress', minutesAfterStart: 210 },
 			{ title: 'Plan next steps', minutesAfterStart: 270 }
 		],
-		daysFromNow: 5
+		startsAt: new Date('2026-12-12T12:00:00Z')
 	},
 	{
 		id: 'seed-plan-5',
@@ -125,7 +125,7 @@ const plans = [
 			{ title: 'Estimate the shared budget', minutesAfterStart: 225 },
 			{ title: 'Confirm next steps', minutesAfterStart: 285 }
 		],
-		daysFromNow: 7
+		startsAt: new Date('2026-12-14T18:00:00Z')
 	}
 ];
 
@@ -178,13 +178,11 @@ try {
 		}
 	}
 
-	const now = Date.now();
-	const day = 24 * 60 * 60 * 1000;
 	const hour = 60 * 60 * 1000;
 	const minute = 60 * 1000;
 
 	for (const plan of plans) {
-		const startsAt = now + plan.daysFromNow * day;
+		const startsAt = plan.startsAt.getTime();
 		const duration = Math.max(
 			2 * hour,
 			...plan.activities.map(
