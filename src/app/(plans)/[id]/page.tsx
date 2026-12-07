@@ -9,7 +9,7 @@ import { activity, plan as plans } from '@/db/schema';
 
 export const instant = false;
 
-const dateTimeFormatter = new Intl.DateTimeFormat('en', {
+const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
 	dateStyle: 'medium',
 	timeStyle: 'short'
 });

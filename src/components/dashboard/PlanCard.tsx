@@ -13,7 +13,7 @@ export default function PlanCard({ plan }: PlanCardProps) {
 		>
 			<h3 className="font-semibold text-[#173C35]">{plan.title}</h3>
 			<p className="text-sm text-gray-500">
-				📅 {plan.startsAt.toLocaleDateString()}
+				📅 {plan.startsAt.toLocaleDateString('en-GB', { timeZone: 'UTC' })}
 			</p>
 			<p className="text-sm text-gray-500">📍 {plan.location}</p>
 			<p className="text-sm text-gray-500">👥 {plan.participantIds.length}</p>
