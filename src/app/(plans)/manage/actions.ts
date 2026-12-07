@@ -9,7 +9,7 @@ import { db } from '@/db';
 import { participant, plan } from '@/db/schema';
 
 export async function joinPlan(planId: string) {
-	// Comprobar la sesión del usuario
+	// Check session
 	const session = await auth.api.getSession({
 		headers: await headers()
 	});
@@ -18,7 +18,7 @@ export async function joinPlan(planId: string) {
 		throw new Error('You must be logged in to join a plan.');
 	}
 
-	// Comprobar que el plan existe
+	// Check the plan exists
 	const existingPlan = await db.query.plan.findFirst({
 		where: eq(plan.id, planId),
 		columns: {
@@ -31,12 +31,12 @@ export async function joinPlan(planId: string) {
 		throw new Error('Plan not found.');
 	}
 
-	// No permitir que el propietario se una a su propio plan
+	// Owner can't join their own plan
 	if (existingPlan.ownerId === session.user.id) {
 		return;
 	}
 
-	// Guardar la participación del usuario real
+	// Add user as participant
 	await db
 		.insert(participant)
 		.values({
@@ -49,7 +49,7 @@ export async function joinPlan(planId: string) {
 }
 
 export async function leavePlan(planId: string) {
-	// Comprobar la sesión del usuario
+	// Check session
 	const session = await auth.api.getSession({
 		headers: await headers()
 	});
@@ -58,7 +58,7 @@ export async function leavePlan(planId: string) {
 		throw new Error('You must be logged in to leave a plan.');
 	}
 
-	// Borrar la participación del usuario en ese plan
+	// Remove user from the plan
 	await db
 		.delete(participant)
 		.where(
@@ -72,7 +72,7 @@ export async function leavePlan(planId: string) {
 }
 
 export async function deletePlan(planId: string) {
-	// Comprobar la sesión del usuario
+	// Check session
 	const session = await auth.api.getSession({
 		headers: await headers()
 	});
@@ -81,7 +81,7 @@ export async function deletePlan(planId: string) {
 		throw new Error('You must be logged in to delete a plan.');
 	}
 
-	// Borrar el plan solo si el usuario es el dueño
+	// Owner can delete plan
 	await db
 		.delete(plan)
 		.where(and(eq(plan.id, planId), eq(plan.ownerId, session.user.id)));
@@ -90,7 +90,7 @@ export async function deletePlan(planId: string) {
 }
 
 export async function joinWithCode(code: string) {
-	// Comprobar la sesión del usuario
+	// Check session
 	const session = await auth.api.getSession({
 		headers: await headers()
 	});
@@ -99,7 +99,7 @@ export async function joinWithCode(code: string) {
 		return 'You must be logged in to join a plan.';
 	}
 
-	// Buscar el plan que tiene ese código
+	// Find the plan with that code
 	const foundPlan = await db.query.plan.findFirst({
 		where: eq(plan.shareToken, code.trim().toUpperCase())
 	});
@@ -112,7 +112,7 @@ export async function joinWithCode(code: string) {
 		return 'This is your own plan.';
 	}
 
-	// Unirse al plan
+	// Join the plan
 	await db
 		.insert(participant)
 		.values({ userId: session.user.id, planId: foundPlan.id })
@@ -120,6 +120,6 @@ export async function joinWithCode(code: string) {
 
 	revalidatePath('/manage');
 
-	// null = todo ha ido bien
+	// null = success
 	return null;
 }

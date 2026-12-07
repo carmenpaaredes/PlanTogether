@@ -9,13 +9,13 @@ import { auth } from '@/auth/auth';
 import { db } from '@/db';
 import { activity, participant, plan } from '@/db/schema';
 
-// Reglas de una actividad
+// Rules for an activity
 const activitySchema = z.object({
 	title: z.string().trim().min(1, 'Every activity needs a title'),
 	startsAt: z.coerce.date()
 });
 
-// Reglas que tiene que cumplir un plan
+// Rules that a plan has to follow
 const planSchema = z
 	.object({
 		title: z.string().trim().min(1, 'Title is required'),
@@ -37,15 +37,15 @@ const planSchema = z
 		{ message: 'Activities must be between the start and the end of the plan' }
 	);
 
-// Lo que devuelve la action si algo va mal:
-// el mensaje de error y lo que había escrito el usuario
+// The return value of the action if something goes wrong:
+// the error message and what the user had written
 type FormState = {
 	error: string;
 	values: Record<string, string>;
 } | null;
 
 export async function createPlan(prevState: FormState, formData: FormData) {
-	// Comprobamos quién ha iniciado sesión
+	// Check session
 	const session = await auth.api.getSession({
 		headers: await headers()
 	});
@@ -56,11 +56,11 @@ export async function createPlan(prevState: FormState, formData: FormData) {
 
 	const userId = session.user.id;
 
-	// Los datos del plan
+	// The plan data
 	const values = Object.fromEntries(formData) as Record<string, string>;
 
-	// Las actividades: puede haber varias con el mismo nombre de campo,
-	// así que usamos getAll para tener todas en una lista
+	// The activities: there might be multiple with the same field name,
+	// so we use getAll to get all of them in a list
 	const activityTitles = formData.getAll('activityTitle') as string[];
 	const activityTimes = formData.getAll('activityStartsAt') as string[];
 	const activities = activityTitles.map((title, i) => ({
@@ -68,7 +68,7 @@ export async function createPlan(prevState: FormState, formData: FormData) {
 		startsAt: activityTimes[i]
 	}));
 
-	// Comprobamos que todo cumple las reglas
+	// Check that everything follows the rules
 	const result = planSchema.safeParse({ ...values, activities });
 
 	if (!result.success) {
@@ -77,16 +77,16 @@ export async function createPlan(prevState: FormState, formData: FormData) {
 
 	const { activities: validActivities, ...planData } = result.data;
 
-	// Un id nuevo y único para el plan
+	// New id for the plan
 	const id = randomUUID();
 
-	// Si el plan es privado, le damos un código para que otros puedan unirse
+	// If the plan is private, we give it a code so that others can join
 	const shareToken =
 		planData.visibility === 'private'
 			? randomUUID().slice(0, 8).toUpperCase()
 			: null;
 
-	// Guardamos el plan con los datos ya comprobados
+	// save the plan
 	await db.insert(plan).values({
 		id,
 		...planData,
@@ -94,10 +94,10 @@ export async function createPlan(prevState: FormState, formData: FormData) {
 		shareToken
 	});
 
-	// El creador también es participante del plan
+	// owner is automatically a participant
 	await db.insert(participant).values({ userId, planId: id });
 
-	// Guardamos las actividades (si hay alguna)
+	// save activities
 	if (validActivities.length > 0) {
 		await db.insert(activity).values(
 			validActivities.map(a => ({
@@ -109,6 +109,6 @@ export async function createPlan(prevState: FormState, formData: FormData) {
 		);
 	}
 
-	// Volvemos al dashboard
+	// return to dashboard
 	redirect('/manage');
 }
