@@ -10,7 +10,7 @@ const inputClass =
 export default function CreatePage() {
 	const [state, formAction] = useActionState(createPlan, null);
 
-	// Lista de actividades que el usuario va añadiendo
+	// list of activities that the user has added
 	const [activities, setActivities] = useState<
 		{ title: string; startsAt: string }[]
 	>([]);

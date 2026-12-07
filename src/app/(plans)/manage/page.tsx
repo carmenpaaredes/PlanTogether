@@ -12,7 +12,7 @@ export default async function MyPlansPage() {
 		headers: await headers()
 	});
 
-	// Si no hay sesión, enviamos al usuario al login
+	// login if not logged in
 	if (!session) {
 		redirect('/login');
 	}
@@ -26,7 +26,7 @@ export default async function MyPlansPage() {
 	const plans = dbPlans.map(p => ({
 		...p,
 		participantIds: p.participants.map(x => x.userId),
-		// Solo el dueño puede ver el código de su plan
+		// only the owner can see the share token
 		shareToken: p.ownerId === currentUserId ? p.shareToken : null
 	}));
 

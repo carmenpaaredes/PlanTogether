@@ -1,4 +1,4 @@
-//Forma de un plan
+// Plan structure
 export type Plan = {
 	id: string;
 	title: string;
