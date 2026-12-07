@@ -85,11 +85,11 @@ export default async function PlanDetailPage({ params }: PageProps<'/[id]'>) {
 		<main className="min-h-screen bg-background px-4 py-8 text-text sm:px-6 lg:py-12">
 			<div className="mx-auto max-w-4xl">
 				<Link
-					href="/plans"
+					href="/manage"
 					className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
 				>
 					<span aria-hidden="true">&larr;</span>
-					Browse plans
+					Manage plans
 				</Link>
 
 				<article className="mt-6 overflow-hidden rounded-3xl border border-primary/10 bg-surface shadow-sm">
