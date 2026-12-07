@@ -1,55 +1,76 @@
+
 export const instant = false;
 
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { or, eq, inArray } from 'drizzle-orm';
+
 import Dashboard from '@/components/dashboard/Dashboard';
 import { auth } from '@/auth/auth';
 import { db } from '@/db';
+import { plan, participant } from '@/db/schema';
 
 export default async function MyPlansPage() {
-	// check session
-	const session = await auth.api.getSession({
-		headers: await headers()
-	});
+    // Check session
+    const session = await auth.api.getSession({
+        headers: await headers()
+    });
 
-	// login if not logged in
-	if (!session) {
-		redirect('/login');
-	}
+    if (!session) {
+        redirect('/login');
+    }
 
-	// set current user id
-	const currentUserId = session.user.id;
+    const currentUserId = session.user.id;
 
-	// ask the database for all plans
-	const dbPlans = await db.query.plan.findMany({
-		with: { participants: true }
-	});
+    // Get the IDs of plans the user participates in
+    const userParticipations = await db
+        .select({ planId: participant.planId })
+        .from(participant)
+        .where(eq(participant.userId, currentUserId));
 
-	// prepare the plans to be displayed in the dashboard
-	const plans = dbPlans.map(p => ({
-		// copy all the plan data
-		...p,
-		// get the ids of all participants
-		participantIds: p.participants.map(x => x.userId),
-		// only the owner can see the share token
-		shareToken: p.ownerId === currentUserId ? p.shareToken : null
-	}));
+    const joinedPlanIds = userParticipations.map(p => p.planId);
 
-	return (
-		<main className="min-h-screen bg-background p-8 pb-28">
-			<h1 className="mt-8 text-3xl font-bold text-[#173C35]">My Dashboard</h1>
+    // Only fetch public plans, owned plans and plans the user joined
+    const dbPlans = await db.query.plan.findMany({
+        where: or(
+            eq(plan.visibility, 'public'),
+            eq(plan.ownerId, currentUserId),
+            ...(joinedPlanIds.length > 0
+                ? [inArray(plan.id, joinedPlanIds)]
+                : [])
+        ),
+        with: {
+            participants: true
+        }
+    });
 
-			<Dashboard plans={plans} currentUserId={currentUserId} />
+    const plans = dbPlans.map(p => ({
+        ...p,
+        participantIds: p.participants.map(x => x.userId),
+        // Only the owner can see the share token
+        shareToken: p.ownerId === currentUserId ? p.shareToken : null
+    }));
 
-			<div className="fixed bottom-6 left-0 right-0 flex justify-center">
-				<Link
-					href="/create"
-					className="rounded-xl bg-primary px-6 py-3 font-semibold text-white shadow-lg hover:bg-secondary"
-				>
-					+ Create Plan
-				</Link>
-			</div>
-		</main>
-	);
+    return (
+        <main className="min-h-screen bg-background p-8 pb-28">
+            <h1 className="mt-8 text-3xl font-bold text-[#173C35]">
+                My Dashboard
+            </h1>
+
+            <Dashboard
+                plans={plans}
+                currentUserId={currentUserId}
+            />
+
+            <div className="fixed bottom-6 left-0 right-0 flex justify-center">
+                <Link
+                    href="/create"
+                    className="rounded-xl bg-primary px-6 py-3 font-semibold text-white shadow-lg hover:bg-secondary"
+                >
+                    + Create Plan
+                </Link>
+            </div>
+        </main>
+    );
 }

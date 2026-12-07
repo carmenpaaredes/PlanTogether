@@ -23,13 +23,17 @@ export async function joinPlan(planId: string) {
 		where: eq(plan.id, planId),
 		columns: {
 			id: true,
-			ownerId: true
+			ownerId: true,
+			visibility: true
 		}
 	});
-
 	if (!existingPlan) {
-		throw new Error('Plan not found.');
-	}
+    throw new Error('Plan not found.');
+}
+	// Private plans can only be joined using an invitation code
+if (existingPlan.visibility === 'private') {
+    throw new Error('Private plans can only be joined using an invitation code.');
+}
 
 	// Owner can't join their own plan
 	if (existingPlan.ownerId === session.user.id) {
