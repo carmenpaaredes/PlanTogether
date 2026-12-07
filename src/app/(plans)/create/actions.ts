@@ -3,39 +3,11 @@
 import { randomUUID } from 'node:crypto';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { z } from 'zod';
 
 import { auth } from '@/auth/auth';
 import { db } from '@/db';
 import { activity, participant, plan } from '@/db/schema';
-
-// Rules for an activity
-const activitySchema = z.object({
-	title: z.string().trim().min(1, 'Every activity needs a title'),
-	startsAt: z.coerce.date()
-});
-
-// Rules that a plan has to follow
-const planSchema = z
-	.object({
-		title: z.string().trim().min(1, 'Title is required'),
-		description: z.string().trim().min(1, 'Description is required'),
-		location: z.string().trim().min(1, 'Location is required'),
-		startsAt: z.coerce.date(),
-		endsAt: z.coerce.date(),
-		visibility: z.enum(['public', 'private']),
-		activities: z.array(activitySchema)
-	})
-	.refine(data => data.endsAt > data.startsAt, {
-		message: 'The end date must be after the start date'
-	})
-	.refine(
-		data =>
-			data.activities.every(
-				a => a.startsAt >= data.startsAt && a.startsAt <= data.endsAt
-			),
-		{ message: 'Activities must be between the start and the end of the plan' }
-	);
+import { planSchema } from '@/lib/plan-schema';
 
 // The return value of the action if something goes wrong:
 // the error message and what the user had written
@@ -86,28 +58,27 @@ export async function createPlan(prevState: FormState, formData: FormData) {
 			? randomUUID().slice(0, 8).toUpperCase()
 			: null;
 
-	// save the plan
-	await db.insert(plan).values({
-		id,
-		...planData,
-		ownerId: userId,
-		shareToken
+	await db.transaction(async tx => {
+		await tx.insert(plan).values({
+			id,
+			...planData,
+			ownerId: userId,
+			shareToken
+		});
+
+		await tx.insert(participant).values({ userId, planId: id });
+
+		if (validActivities.length > 0) {
+			await tx.insert(activity).values(
+				validActivities.map(a => ({
+					id: randomUUID(),
+					planId: id,
+					title: a.title,
+					startsAt: a.startsAt
+				}))
+			);
+		}
 	});
-
-	// owner is automatically a participant
-	await db.insert(participant).values({ userId, planId: id });
-
-	// save activities
-	if (validActivities.length > 0) {
-		await db.insert(activity).values(
-			validActivities.map(a => ({
-				id: randomUUID(),
-				planId: id,
-				title: a.title,
-				startsAt: a.startsAt
-			}))
-		);
-	}
 
 	// return to dashboard
 	redirect('/manage');
