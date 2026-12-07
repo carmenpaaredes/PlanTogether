@@ -58,28 +58,27 @@ export async function createPlan(prevState: FormState, formData: FormData) {
 			? randomUUID().slice(0, 8).toUpperCase()
 			: null;
 
-	// save the plan
-	await db.insert(plan).values({
-		id,
-		...planData,
-		ownerId: userId,
-		shareToken
+	await db.transaction(async tx => {
+		await tx.insert(plan).values({
+			id,
+			...planData,
+			ownerId: userId,
+			shareToken
+		});
+
+		await tx.insert(participant).values({ userId, planId: id });
+
+		if (validActivities.length > 0) {
+			await tx.insert(activity).values(
+				validActivities.map(a => ({
+					id: randomUUID(),
+					planId: id,
+					title: a.title,
+					startsAt: a.startsAt
+				}))
+			);
+		}
 	});
-
-	// owner is automatically a participant
-	await db.insert(participant).values({ userId, planId: id });
-
-	// save activities
-	if (validActivities.length > 0) {
-		await db.insert(activity).values(
-			validActivities.map(a => ({
-				id: randomUUID(),
-				planId: id,
-				title: a.title,
-				startsAt: a.startsAt
-			}))
-		);
-	}
 
 	// return to dashboard
 	redirect('/manage');
