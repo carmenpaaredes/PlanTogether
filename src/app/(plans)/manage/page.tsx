@@ -8,6 +8,7 @@ import { auth } from '@/auth/auth';
 import { db } from '@/db';
 
 export default async function MyPlansPage() {
+	// check session
 	const session = await auth.api.getSession({
 		headers: await headers()
 	});
@@ -17,14 +18,19 @@ export default async function MyPlansPage() {
 		redirect('/login');
 	}
 
+	// set current user id
 	const currentUserId = session.user.id;
 
+	// ask the database for all plans
 	const dbPlans = await db.query.plan.findMany({
 		with: { participants: true }
 	});
 
+	// prepare the plans to be displayed in the dashboard
 	const plans = dbPlans.map(p => ({
+		// copy all the plan data
 		...p,
+		// get the ids of all participants
 		participantIds: p.participants.map(x => x.userId),
 		// only the owner can see the share token
 		shareToken: p.ownerId === currentUserId ? p.shareToken : null

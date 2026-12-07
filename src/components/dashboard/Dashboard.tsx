@@ -58,9 +58,7 @@ export default function Dashboard({ plans, currentUserId }: DashboardProps) {
 	async function handleJoinPlan(planId: string) {
 		try {
 			setIsJoining(planId);
-
 			await joinPlan(planId);
-
 			router.refresh();
 		} catch (error) {
 			console.error('Error joining plan:', error);
