@@ -9,7 +9,7 @@ import { activity, plan as plans } from '@/db/schema';
 
 export const instant = false;
 
-const dateTimeFormatter = new Intl.DateTimeFormat('en', {
+const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
 	dateStyle: 'medium',
 	timeStyle: 'short'
 });
@@ -85,11 +85,11 @@ export default async function PlanDetailPage({ params }: PageProps<'/[id]'>) {
 		<main className="min-h-screen bg-background px-4 py-8 text-text sm:px-6 lg:py-12">
 			<div className="mx-auto max-w-4xl">
 				<Link
-					href="/plans"
+					href="/manage"
 					className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
 				>
 					<span aria-hidden="true">&larr;</span>
-					Browse plans
+					Manage plans
 				</Link>
 
 				<article className="mt-6 overflow-hidden rounded-3xl border border-primary/10 bg-surface shadow-sm">
@@ -175,17 +175,11 @@ export default async function PlanDetailPage({ params }: PageProps<'/[id]'>) {
 						<h2 className="text-xl font-bold text-primary">Activities</h2>
 						{activities.length > 0 ? (
 							<ol className="mt-4 space-y-3">
-								{activities.map((activity, index) => (
+								{activities.map(activity => (
 									<li
 										key={activity.id}
 										className="flex items-center gap-4 rounded-2xl bg-background p-4"
 									>
-										<span
-											aria-hidden="true"
-											className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary/15 text-sm font-bold text-primary"
-										>
-											{index + 1}
-										</span>
 										<div className="min-w-0">
 											<h3 className="font-semibold">{activity.title}</h3>
 											<time
