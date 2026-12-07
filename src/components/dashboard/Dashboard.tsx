@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Plan } from '@/lib/mock-plans';
 import PlanCard from './PlanCard';
@@ -207,6 +208,15 @@ export default function Dashboard({ plans, currentUserId }: DashboardProps) {
 					<div className="flex-1">
 						<PlanCard plan={plan} />
 					</div>
+
+					{(activeTab === 'my' || activeTab === 'joined') && (
+						<Link
+							href={`/${plan.id}/edit`}
+							className="mr-2 rounded-xl border border-primary px-4 py-1 text-sm text-primary hover:bg-[#DFF5E6]"
+						>
+							Edit
+						</Link>
+					)}
 
 					{activeTab === 'join' && (
 						<button
