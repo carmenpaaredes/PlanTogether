@@ -43,6 +43,7 @@ const plans = [
 		description: 'Coffee and a catch-up.',
 		location: 'Café Mitte, Brno',
 		visibility: 'public',
+		shareToken: null,
 		ownerEmail: 'carmen@muni.cz',
 		participantEmails: ['carmen@muni.cz', 'elias@muni.cz'],
 		activities: [
@@ -58,6 +59,7 @@ const plans = [
 		description: 'A relaxed walk through the city.',
 		location: 'Lužánky Park, Brno',
 		visibility: 'public',
+		shareToken: null,
 		ownerEmail: 'elias@muni.cz',
 		participantEmails: ['elias@muni.cz', 'marina@muni.cz'],
 		activities: [
@@ -75,6 +77,7 @@ const plans = [
 		description: 'Dinner and board games.',
 		location: 'Brno',
 		visibility: 'private',
+		shareToken: randomUUID().slice(0, 8).toUpperCase(),
 		ownerEmail: 'marina@muni.cz',
 		participantEmails: ['marina@muni.cz', 'carmen@muni.cz', 'elias@muni.cz'],
 		activities: [
@@ -91,6 +94,7 @@ const plans = [
 		description: 'Work on our project together.',
 		location: 'Masaryk University',
 		visibility: 'private',
+		shareToken: randomUUID().slice(0, 8).toUpperCase(),
 		ownerEmail: 'carmen@muni.cz',
 		participantEmails: ['carmen@muni.cz', 'marina@muni.cz'],
 		activities: [
@@ -109,6 +113,7 @@ const plans = [
 		description: 'Plan our next weekend away.',
 		location: 'Online',
 		visibility: 'private',
+		shareToken: randomUUID().slice(0, 8).toUpperCase(),
 		ownerEmail: 'elias@muni.cz',
 		participantEmails: ['elias@muni.cz', 'carmen@muni.cz', 'marina@muni.cz'],
 		activities: [
@@ -189,8 +194,8 @@ try {
 
 		await client.execute({
 			sql: `INSERT OR IGNORE INTO plan
-                (id, title, description, starts_at, ends_at, location, visibility, owner_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                (id, title, description, starts_at, ends_at, location, visibility, owner_id, share_token)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			args: [
 				plan.id,
 				plan.title,
@@ -199,9 +204,19 @@ try {
 				startsAt + duration,
 				plan.location,
 				plan.visibility,
-				userIds.get(plan.ownerEmail)
+				userIds.get(plan.ownerEmail),
+				plan.shareToken
 			]
 		});
+
+		if (plan.visibility === 'private') {
+			await client.execute({
+				sql: `UPDATE plan
+                    SET share_token = ?
+                    WHERE id = ? AND visibility = 'private' AND share_token IS NULL`,
+				args: [plan.shareToken, plan.id]
+			});
+		}
 
 		const savedPlan = await client.execute({
 			sql: 'SELECT starts_at FROM plan WHERE id = ?',
