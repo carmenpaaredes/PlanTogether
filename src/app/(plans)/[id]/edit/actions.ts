@@ -1,14 +1,14 @@
 'use server';
 
 import { randomUUID } from 'node:crypto';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { auth } from '@/auth/auth';
 import { db } from '@/db';
-import { activity, participant, plan } from '@/db/schema';
+import { activity, plan } from '@/db/schema';
 import { planSchema, type PlanFormData } from '@/lib/plan-schema';
 
 type UpdatePlanResult = { error: string } | void;
@@ -38,18 +38,9 @@ export const updatePlan = async (
 		throw new Error('Plan not found.');
 	}
 
+	// Only the owner can edit the plan
 	if (existingPlan.ownerId !== session.user.id) {
-		const membership = await db.query.participant.findFirst({
-			where: and(
-				eq(participant.userId, session.user.id),
-				eq(participant.planId, planId)
-			),
-			columns: { userId: true }
-		});
-
-		if (!membership) {
-			throw new Error('You are not allowed to edit this plan.');
-		}
+		throw new Error('You are not allowed to edit this plan.');
 	}
 
 	const result = planSchema.safeParse(input);
