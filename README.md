@@ -16,7 +16,7 @@ The platform addresses the issue of fragmented event planning across scattered c
  
 - **Visitor:** Can view the landing page and the details of public plans.
 - **Registered User:** Can create plans, join or leave eligible plans, and manage their own plans.
-- **Plan Owner:** Can edit or cancel their own plan.
+- **Plan Owner:** Can change the visibility of their plan and delete it.
  
 ---
  
@@ -24,7 +24,7 @@ The platform addresses the issue of fragmented event planning across scattered c
  
 - 🔐 **Authentication:** Account registration, login, and logout using Better Auth.
 - 📍 **Public Plan Catalogue:** Plan list and detail page (stored in our database with seeded sample plans).
-- 📝 **Plan Management:** Create plans with title, description, date/time, location, visibility (public or private) and activities. Owners can edit or delete their plans.
+- 📝 **Plan Management:** Create plans with title, description, date/time, location, visibility (public or private) and activities. Participants can edit plans and activities; only the owner can change the visibility or delete the plan.
 - 👥 **Participation:** Join or leave public plans; the participant list is updated after each action.
 - 🔗 **Private Plans:** Access via a unique share code that only the owner can see.
 - 📱 **Design & Validation:** Responsive layout, empty states, input validation with Zod, and authorization handling in server actions.
@@ -63,7 +63,7 @@ The main database schema consists of the following entities:
 - `/(plans)/manage` – Dashboard: owned plans, joined plans, and plans to join (also with a share code).
 - `/(plans)/create` – Create a new plan with activities.
 - `/(plans)/[id]` – View plan details.
-- `/(plans)/[id]/edit` – Edit a plan and its activities (owner only).
+- `/(plans)/[id]/edit` – Edit a plan and its activities (owner and participants; only the owner can change the visibility).
  
 ---
  

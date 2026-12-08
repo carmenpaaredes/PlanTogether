@@ -207,7 +207,7 @@ export default function Dashboard({ plans, currentUserId }: DashboardProps) {
 						<PlanCard plan={plan} />
 					</div>
 
-					{activeTab === 'my' && (
+					{(activeTab === 'my' || activeTab === 'joined') && (
 						<Link
 							href={`/${plan.id}/edit`}
 							className="mr-2 rounded-xl border border-primary px-4 py-1 text-sm text-primary hover:bg-[#DFF5E6]"

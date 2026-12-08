@@ -25,6 +25,7 @@ type EditPlanFormProps = {
 		visibility: 'public' | 'private';
 	};
 	activities: { title: string; startsAt: Date }[];
+	isOwner: boolean;
 };
 
 const toDateTimeInputValue = (date: Date) =>
@@ -32,7 +33,7 @@ const toDateTimeInputValue = (date: Date) =>
 		.toISOString()
 		.slice(0, 16);
 
-const EditPlanForm = ({ plan, activities }: EditPlanFormProps) => {
+const EditPlanForm = ({ plan, activities, isOwner }: EditPlanFormProps) => {
 	const form = useForm<PlanFormInput, unknown, PlanFormData>({
 		resolver: zodResolver(planSchema),
 		defaultValues: {
@@ -174,14 +175,21 @@ const EditPlanForm = ({ plan, activities }: EditPlanFormProps) => {
 					>
 						Visibility
 					</label>
-					<select
-						id="visibility"
-						{...form.register('visibility')}
-						className={inputClass}
-					>
-						<option value="public">Public</option>
-						<option value="private">Private</option>
-					</select>
+					{isOwner ? (
+						<select
+							id="visibility"
+							{...form.register('visibility')}
+							className={inputClass}
+						>
+							<option value="public">Public</option>
+							<option value="private">Private</option>
+						</select>
+					) : (
+						<p id="visibility" className="text-sm text-gray-500">
+							{plan.visibility === 'public' ? 'Public' : 'Private'} (only the
+							owner can change this)
+						</p>
+					)}
 				</div>
 
 				<div>
