@@ -1,10 +1,10 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 
 import { auth } from '@/auth/auth';
 import { db } from '@/db';
-import { activity, plan } from '@/db/schema';
+import { activity, participant, plan } from '@/db/schema';
 
 import EditPlanForm from './edit-plan-form';
 
@@ -38,9 +38,21 @@ const EditPage = async ({ params }: PageProps<'/[id]/edit'>) => {
 		notFound();
 	}
 
-	// Only the owner can edit the plan
-	if (existingPlan.ownerId !== session.user.id) {
-		notFound();
+	// Owner and participants can edit the plan
+	const isOwner = existingPlan.ownerId === session.user.id;
+
+	if (!isOwner) {
+		const membership = await db.query.participant.findFirst({
+			where: and(
+				eq(participant.userId, session.user.id),
+				eq(participant.planId, id)
+			),
+			columns: { userId: true }
+		});
+
+		if (!membership) {
+			notFound();
+		}
 	}
 
 	const activities = await db
@@ -52,7 +64,12 @@ const EditPage = async ({ params }: PageProps<'/[id]/edit'>) => {
 		.where(eq(activity.planId, id))
 		.orderBy(asc(activity.startsAt));
 
-	return <EditPlanForm plan={existingPlan} activities={activities} />;
-};
+	return (
+		<EditPlanForm
+			plan={existingPlan}
+			activities={activities}
+			isOwner={isOwner}
+		/>
+	);};
 
 export default EditPage;
