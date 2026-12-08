@@ -11,6 +11,13 @@ import { auth } from '@/auth/auth';
 import { db } from '@/db';
 import { plan, participant } from '@/db/schema';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+	title: 'My Dashboard',
+	description: 'Your plans, the plans you joined and plans you can join'
+};
+
 export default async function MyPlansPage() {
     // Check session
     const session = await auth.api.getSession({

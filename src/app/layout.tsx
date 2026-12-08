@@ -46,7 +46,10 @@ const poppins = localFont({
 });
 
 export const metadata: Metadata = {
-	title: 'PlanTogether',
+	title: {
+		default: 'PlanTogether',
+		template: '%s | PlanTogether'
+	},
 	description: 'Collaborate on private and public plans'
 };
 

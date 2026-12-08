@@ -202,12 +202,12 @@ export default function Dashboard({ plans, currentUserId }: DashboardProps) {
 			)}
 
 			{visiblePlans.map(plan => (
-				<div key={plan.id} className="mt-2 flex items-center justify-between">
+				<div key={plan.id} className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 					<div className="flex-1">
 						<PlanCard plan={plan} />
 					</div>
 
-					{(activeTab === 'my' || activeTab === 'joined') && (
+					{activeTab === 'my' && (
 						<Link
 							href={`/${plan.id}/edit`}
 							className="mr-2 rounded-xl border border-primary px-4 py-1 text-sm text-primary hover:bg-[#DFF5E6]"

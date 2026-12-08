@@ -83,7 +83,7 @@ export default function CreatePage() {
 					/>
 				</div>
 
-				<div className="flex gap-4">
+				<div className="flex flex-col gap-4 sm:flex-row">
 					<div className="flex-1">
 						<label
 							htmlFor="startsAt"
@@ -146,7 +146,7 @@ export default function CreatePage() {
 					)}
 
 					{activities.map((a, index) => (
-						<div key={index} className="mb-2 flex gap-2">
+							<div key={index} className="mb-2 flex flex-col gap-2 sm:flex-row">							
 							<input
 								name="activityTitle"
 								placeholder="e.g. Visit the castle"

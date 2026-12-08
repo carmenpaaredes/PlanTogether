@@ -1,10 +1,10 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 
 import { auth } from '@/auth/auth';
 import { db } from '@/db';
-import { activity, participant, plan } from '@/db/schema';
+import { activity, plan } from '@/db/schema';
 
 import EditPlanForm from './edit-plan-form';
 
@@ -38,18 +38,9 @@ const EditPage = async ({ params }: PageProps<'/[id]/edit'>) => {
 		notFound();
 	}
 
+	// Only the owner can edit the plan
 	if (existingPlan.ownerId !== session.user.id) {
-		const membership = await db.query.participant.findFirst({
-			where: and(
-				eq(participant.userId, session.user.id),
-				eq(participant.planId, id)
-			),
-			columns: { userId: true }
-		});
-
-		if (!membership) {
-			notFound();
-		}
+		notFound();
 	}
 
 	const activities = await db
