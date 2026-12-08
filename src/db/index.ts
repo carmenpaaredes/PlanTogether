@@ -6,7 +6,9 @@ import { drizzle } from 'drizzle-orm/libsql';
 import * as schema from './schema';
 
 const client = createClient({
-	url: process.env.DATABASE_URL!
+	url: process.env.DATABASE_URL!,
+	// Only set for Turso Cloud (e.g. on Vercel). Local `turso dev` needs no token.
+	authToken: process.env.DATABASE_AUTH_TOKEN
 });
 
 export const db = drizzle(client, { schema });
