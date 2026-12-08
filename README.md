@@ -96,16 +96,8 @@ For production (Vercel), the environment variables are `DATABASE_URL` and `DATAB
  
 ---
  
-## ⚠️ Known Limitations
- 
-- Only the plan owner can edit a plan and its activities; participants can join and leave, but not edit.
-- Private plans can only be joined with their share code; there is no invitation by email.
-- The participant list is not updated in real time for other users; it refreshes when the page reloads.
- 
----
- 
 ## 🗓️ Milestones
  
 - [x] **November 6:** Agree on scope and submit specification for review.
 - [x] **November 17-18 (Progress Review):** GitHub repository initialized, Next.js app running, initial data model configured, and basic navigation with at least one working user flow.
-- [x] **December 8-9 (Final Presentation):** Working MVP, core flows tested, README updated with setup instructions and known limitations.
+- [x] **December 8-9 (Final Presentation):** Working MVP, core flows tested, README updated with setup instructions.
