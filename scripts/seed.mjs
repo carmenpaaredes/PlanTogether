@@ -128,6 +128,27 @@ const plans = [
 		startsAt: new Date('2026-12-14T18:00:00Z')
 	}
 ];
+// Extra public plans so the dashboard pagination can be tested
+const extraPlans = [
+	['Board game night', 'Fléda, Brno', 'elias@muni.cz', '2026-12-16T18:00:00Z'],
+	['Climbing session', 'Hudy Wall, Brno', 'marina@muni.cz', '2026-12-17T16:00:00Z'],
+	['Christmas market', 'Náměstí Svobody, Brno', 'elias@muni.cz', '2026-12-18T17:00:00Z'],
+	['Ice skating', 'Kraví hora, Brno', 'marina@muni.cz', '2026-12-20T15:00:00Z'],
+	['Movie marathon', 'Kino Art, Brno', 'elias@muni.cz', '2027-01-09T14:00:00Z'],
+	['Day trip to Vienna', 'Vienna, Austria', 'marina@muni.cz', '2027-01-16T07:00:00Z']
+].map(([title, location, ownerEmail, startsAt], i) => ({
+	id: `seed-plan-extra-${i + 1}`,
+	title,
+	description: `${title} with friends.`,
+	location,
+	visibility: 'public',
+	shareToken: null,
+	ownerEmail,
+	participantEmails: [ownerEmail],
+	activities: [],
+	startsAt: new Date(startsAt)
+}));
+plans.push(...extraPlans);
 
 try {
 	for (const user of users) {

@@ -8,122 +8,130 @@ import { auth } from '@/auth/auth';
 import { db } from '@/db';
 import { participant, plan } from '@/db/schema';
 
-export async function joinPlan(planId: string) {
-	// Check session
+// What every action returns, so the UI can show a toast with the result
+export type ActionResult =
+	| { ok: true; message: string }
+	| { ok: false; message: string };
+
+async function getUserId() {
 	const session = await auth.api.getSession({
 		headers: await headers()
 	});
+	return session?.user.id ?? null;
+}
 
-	if (!session) {
-		throw new Error('You must be logged in to join a plan.');
+export async function joinPlan(planId: string): Promise<ActionResult> {
+	const userId = await getUserId();
+	if (!userId) {
+		return { ok: false, message: 'You must be logged in to join a plan.' };
 	}
 
-	// Check the plan exists
 	const existingPlan = await db.query.plan.findFirst({
 		where: eq(plan.id, planId),
-		columns: {
-			id: true,
-			ownerId: true,
-			visibility: true
-		}
+		columns: { id: true, title: true, ownerId: true, visibility: true }
 	});
-	if (!existingPlan) {
-    throw new Error('Plan not found.');
-}
-	// Private plans can only be joined using an invitation code
-if (existingPlan.visibility === 'private') {
-    throw new Error('Private plans can only be joined using an invitation code.');
-}
 
-	// Owner can't join their own plan
-	if (existingPlan.ownerId === session.user.id) {
-		return;
+	if (!existingPlan) {
+		return { ok: false, message: 'This plan no longer exists.' };
 	}
 
-	// Add user as participant
-	await db
-		.insert(participant)
-		.values({
-			userId: session.user.id,
-			planId
-		})
-		.onConflictDoNothing();
+	// Private plans can only be joined using an invitation code
+	if (existingPlan.visibility === 'private') {
+		return {
+			ok: false,
+			message: 'Private plans can only be joined using an invitation code.'
+		};
+	}
+
+	if (existingPlan.ownerId === userId) {
+		return { ok: false, message: 'This is your own plan.' };
+	}
+
+	await db.insert(participant).values({ userId, planId }).onConflictDoNothing();
 
 	revalidatePath('/manage');
+	return { ok: true, message: `You joined "${existingPlan.title}".` };
 }
 
-export async function leavePlan(planId: string) {
-	// Check session
-	const session = await auth.api.getSession({
-		headers: await headers()
-	});
-
-	if (!session) {
-		throw new Error('You must be logged in to leave a plan.');
+export async function leavePlan(planId: string): Promise<ActionResult> {
+	const userId = await getUserId();
+	if (!userId) {
+		return { ok: false, message: 'You must be logged in to leave a plan.' };
 	}
 
-	// Remove user from the plan
+	const existingPlan = await db.query.plan.findFirst({
+		where: eq(plan.id, planId),
+		columns: { title: true, ownerId: true }
+	});
+
+	if (!existingPlan) {
+		return { ok: false, message: 'This plan no longer exists.' };
+	}
+
+	// The owner would lose access to their own plan
+	if (existingPlan.ownerId === userId) {
+		return {
+			ok: false,
+			message: 'You can’t leave your own plan. Delete it instead.'
+		};
+	}
+
 	await db
 		.delete(participant)
-		.where(
-			and(
-				eq(participant.userId, session.user.id),
-				eq(participant.planId, planId)
-			)
-		);
+		.where(and(eq(participant.userId, userId), eq(participant.planId, planId)));
 
 	revalidatePath('/manage');
+	return { ok: true, message: `You left "${existingPlan.title}".` };
 }
 
-export async function deletePlan(planId: string) {
-	// Check session
-	const session = await auth.api.getSession({
-		headers: await headers()
-	});
-
-	if (!session) {
-		throw new Error('You must be logged in to delete a plan.');
+export async function deletePlan(planId: string): Promise<ActionResult> {
+	const userId = await getUserId();
+	if (!userId) {
+		return { ok: false, message: 'You must be logged in to delete a plan.' };
 	}
 
-	// Owner can delete plan
-	await db
+	// Only the owner can delete the plan
+	const deleted = await db
 		.delete(plan)
-		.where(and(eq(plan.id, planId), eq(plan.ownerId, session.user.id)));
+		.where(and(eq(plan.id, planId), eq(plan.ownerId, userId)))
+		.returning({ title: plan.title });
 
-	revalidatePath('/manage');
-}
-
-export async function joinWithCode(code: string) {
-	// Check session
-	const session = await auth.api.getSession({
-		headers: await headers()
-	});
-
-	if (!session) {
-		return 'You must be logged in to join a plan.';
+	if (deleted.length === 0) {
+		return { ok: false, message: 'You can only delete your own plans.' };
 	}
 
-	// Find the plan with that code
+	revalidatePath('/manage');
+	return { ok: true, message: `"${deleted[0].title}" was deleted.` };
+}
+
+export async function joinWithCode(code: string): Promise<ActionResult> {
+	const userId = await getUserId();
+	if (!userId) {
+		return { ok: false, message: 'You must be logged in to join a plan.' };
+	}
+
+	const cleanCode = code.trim().toUpperCase();
+	if (!cleanCode) {
+		return { ok: false, message: 'Enter the code a friend shared with you.' };
+	}
+
 	const foundPlan = await db.query.plan.findFirst({
-		where: eq(plan.shareToken, code.trim().toUpperCase())
+		where: eq(plan.shareToken, cleanCode)
 	});
 
 	if (!foundPlan) {
-		return 'No plan found with that code.';
+		return { ok: false, message: 'No plan found with that code.' };
 	}
 
-	if (foundPlan.ownerId === session.user.id) {
-		return 'This is your own plan.';
+	if (foundPlan.ownerId === userId) {
+		return { ok: false, message: 'This is your own plan.' };
 	}
 
-	// Join the plan
 	await db
 		.insert(participant)
-		.values({ userId: session.user.id, planId: foundPlan.id })
+		.values({ userId, planId: foundPlan.id })
 		.onConflictDoNothing();
 
 	revalidatePath('/manage');
-
-	// null = success
-	return null;
+	return { ok: true, message: `You joined "${foundPlan.title}".` };
 }
